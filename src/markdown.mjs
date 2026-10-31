@@ -87,6 +87,10 @@ export async function createMarkdown(base = '') {
       if (href.startsWith('/') && !href.startsWith('//') && base && !href.startsWith(`${base}/`)) $(el).attr('href', base + href);
       if (/^https?:/.test(href)) $(el).attr('rel', 'noopener noreferrer');
     });
+    $('object[data]').each((_, el) => {
+      const data = $(el).attr('data');
+      if (data.startsWith('/') && !data.startsWith('//') && base && !data.startsWith(`${base}/`)) $(el).attr('data', base + data);
+    });
     const summaryNode = $('p').filter((_, el) => !$(el).closest('.code-block,.sidenote').length && $(el).text().trim()).first().clone();
     summaryNode.find('.sidenote,.footnote-ref,.katex-display').remove();
     summaryNode.find('.katex').each((_, el) => $(el).replaceWith($(el).find('.katex-html').text()));

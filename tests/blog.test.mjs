@@ -27,6 +27,30 @@ test('LaTeX 支持常见与旧站语法，代码保持原样，旁注与重复�
   } finally { md.dispose(); }
 });
 
+test('PDF 预览保留 HTML，附件和回退链接适配部署子目录', async () => {
+  const md = await createMarkdown('/notes');
+  try {
+    const sample = `<div class="pdf-preview">
+<object
+  data="/slides/example.pdf"
+  type="application/pdf"
+>
+  <p><a href="/slides/example.pdf">打开 PDF</a></p>
+</object>
+</div>
+
+<object data="/notes/slides/example.pdf"></object>
+
+<object data="https://example.com/slides/example.pdf"></object>`;
+    const $ = load(md.render(sample, 'slides.md').html);
+    assert.equal($('.pdf-preview object[type="application/pdf"]').length, 1);
+    assert.deepEqual($('object').map((_, el) => $(el).attr('data')).get(), [
+      '/notes/slides/example.pdf', '/notes/slides/example.pdf', 'https://example.com/slides/example.pdf',
+    ]);
+    assert.equal($('.pdf-preview a').attr('href'), '/notes/slides/example.pdf');
+  } finally { md.dispose(); }
+});
+
 test('密码文章使用真实加密，Web Crypto 可以解密，错误密码不能读取', async () => {
   const payload = { html: '<p>仅能凭密码解密的正文。</p>' }, password = 'a-test-password';
   const bundle = encrypt(payload, password);
@@ -48,8 +72,8 @@ test('所有生成页面的本地链接、图片和资源存在，公式没有�
     assert.equal($('.math-error').length, 0, `${file} 有公式错误`);
     assert.ok($('title').text());
     assert.equal($('html').attr('lang'), 'zh-CN');
-    for (const el of $('[href],[src]').toArray()) {
-      const value = $(el).attr('href') || $(el).attr('src');
+    for (const el of $('[href],[src],object[data]').toArray()) {
+      const value = $(el).attr('href') || $(el).attr('src') || $(el).attr('data');
       if (!value.startsWith('/') || value.startsWith('//')) continue;
       const route = decodeURIComponent(value.split(/[?#]/)[0]).slice(base.length);
       if (!route) continue;

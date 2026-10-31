@@ -57,6 +57,23 @@ $$
 
 日期加文件名默认组成网址：`/2026/10/11/新文章标题/`。需要自定网址时，在元信息里设置 `permalink: /notes/my-post/`。旧文章文件名与原永久链接保留。
 
+### 展示 PPT / PDF
+
+先用 PowerPoint、Keynote 或 WPS 将 PPT 导出为 PDF，放入 `public/slides/`，再在文章中加入 PDF 链接和预览：
+
+```html
+<p><a href="/slides/wuzhi-zhuansheng.pdf">单独打开或下载 PDF</a></p>
+
+<div class="pdf-preview">
+<object data="/slides/wuzhi-zhuansheng.pdf" type="application/pdf"
+  title="幻灯片预览" style="display:block;width:100%;height:75vh;border:0;">
+  <p><a href="/slides/wuzhi-zhuansheng.pdf">点击打开或下载 PDF</a></p>
+</object>
+</div>
+```
+
+`public/` 下的文件会随构建复制到站点根目录，链接中不用写 `public`。本地预览支持 PDF，部署子目录时会自动补齐上面链接和预览的路径。部分手机浏览器无法内嵌 PDF，可通过预览上方的链接单独打开。PDF 保留静态页面，不播放 PPT 动画和音视频。
+
 ## 草稿与密码文章
 
 - `content/drafts/` 不参与构建，也不会被 Git 提交。完成后添加 `title`、`date` 并移入 `content/posts/`。
