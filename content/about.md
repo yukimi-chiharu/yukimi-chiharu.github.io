@@ -8,4 +8,4 @@
 
 这个博客延续了 [Tufted Blog Template](https://github.com/Yousa-Mirage/Tufted-Blog-Template) 的 Tufte 排版风格：纸张般的底色、衬线文字，以及留给注释的页边。文章以 Markdown 和 LaTeX 编写。
 
-[GitHub](https://github.com/rainbow-auto) · [订阅 RSS](/feed.xml)
+[GitHub](https://github.com/yukimi-chiharu) · [订阅 RSS](/feed.xml)

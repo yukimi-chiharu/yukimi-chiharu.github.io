@@ -96,7 +96,7 @@ $$
 npm run deploy
 ```
 
-命令会先构建并检查公式、链接、图片与加密输出，然后自动提交当前目录中所有未被 Git 忽略的修改（包括删除的文件），推送到 `origin/master`。随附的 GitHub Actions 接着构建并发布 `dist/`，网站地址为 https://rainbow-auto.github.io 。本地密码原文、草稿、`.env` 和 `dist/` 不会上传；密码文章会上传更新后的加密文件。
+命令会先构建并检查公式、链接、图片与加密输出，然后自动提交当前目录中所有未被 Git 忽略的修改（包括删除的文件），推送到 `origin/master`。随附的 GitHub Actions 接着构建并发布 `dist/`，网站地址为 https://yukimi-chiharu.github.io 。本地密码原文、草稿、`.env` 和 `dist/` 不会上传；密码文章会上传更新后的加密文件。
 
 首次使用需在仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**，并确保本机 Git 已设置提交身份且能够向该仓库推送；沿用已有 Git 登录即可。部署目标在 `site.config.mjs` 的 `deploy.remote` 和 `deploy.branch` 中设置，默认对应原博客仓库。若改用其他分支，也需修改 `.github/workflows/deploy.yml` 的触发分支。
 
