@@ -1,9 +1,10 @@
 import fs from 'node:fs/promises';
 import { constants as fsConstants } from 'node:fs';
 import path from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import matter from 'gray-matter';
 import { createMarkdown, escapeHtml as e, urlPath } from '../src/markdown.mjs';
-import { encrypt } from '../src/crypto.mjs';
+import { decrypt, encrypt } from '../src/crypto.mjs';
 import config from '../site.config.mjs';
 import { normalizeHomeLyrics } from '../src/home-lyrics.mjs';
 import { layout, home, articleBody, archive, base, link, absolute, toc } from '../src/templates.mjs';
@@ -63,6 +64,31 @@ async function copyPostImages(directory, filename, assets) {
     }
   }
 }
+async function writeEncryptedPost(file, post, rendered, password) {
+  const filename = `content/encrypted/${file.replace(/\.md$/, '.json')}`;
+  const payload = {
+    base,
+    html: `<div class="article-margin">${toc(rendered.headings)}</div><div class="prose reading-column">${rendered.html}</div>`,
+  };
+  const previous = await fs.readFile(filename, 'utf8').catch(error => {
+    if (error.code !== 'ENOENT') throw error;
+    return '';
+  });
+  if (previous) {
+    try {
+      const bundle = JSON.parse(previous).encrypted;
+      if (isDeepStrictEqual(decrypt(bundle, password), payload)) post.encrypted = bundle;
+    } catch {
+      // A different password or damaged bundle requires fresh encryption.
+    }
+  }
+  post.encrypted ??= encrypt(payload, password);
+  const updated = JSON.stringify(post) + '\n';
+  if (updated !== previous) {
+    await fs.mkdir(path.dirname(filename), { recursive: true });
+    await fs.writeFile(filename, updated);
+  }
+}
 for (const directory of ['content/posts', 'content/private']) {
   for (const file of await files(directory, '.md')) {
     const { data, content } = matter(await fs.readFile(`${directory}/${file}`, 'utf8'));
@@ -73,11 +99,7 @@ for (const directory of ['content/posts', 'content/private']) {
     const rendered = markdown.render(content, file, { allowLocalAssets: !locked && directory === 'content/posts' });
     const post = metadata(data, file, rendered, locked);
     await copyPostImages(directory, file, rendered.assets);
-    if (locked) {
-      post.encrypted = encrypt({ base, html: `<div class="article-margin">${toc(rendered.headings)}</div><div class="prose reading-column">${rendered.html}</div>` }, data.password);
-      await fs.mkdir('content/encrypted', { recursive: true });
-      await fs.writeFile(`content/encrypted/${file.replace(/\.md$/, '.json')}`, JSON.stringify(post) + '\n');
-    }
+    if (locked) await writeEncryptedPost(file, post, rendered, data.password);
     posts.push({ ...post, rendered: locked ? null : rendered });
   }
 }

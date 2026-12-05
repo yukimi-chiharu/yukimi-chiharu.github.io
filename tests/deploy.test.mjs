@@ -93,8 +93,8 @@ test('tracked private files are refused even when force-added', t => {
   assert.equal(git(remote, 'rev-parse', 'master'), initial);
 });
 
-test('divergent remote history is preserved on rejected push', t => {
-  const { folder, repo, remote, deploy } = fixture(t);
+test('push preflight preserves both histories and leaves local changes unstaged', t => {
+  const { folder, repo, remote, initial, deploy } = fixture(t);
   const other = join(folder, 'other');
   git(folder, 'clone', remote, other);
   git(other, 'config', 'user.name', 'Other Test');
@@ -108,8 +108,9 @@ test('divergent remote history is preserved on rejected push', t => {
   const result = deploy('--message', 'Local changes');
   assert.notEqual(result.status, 0);
   assert.equal(git(remote, 'rev-parse', 'master'), remoteHead);
-  assert.equal(git(repo, 'log', '-1', '--format=%s'), 'Local changes');
-  assert.match(result.stderr, /本地提交已保留/);
+  assert.equal(git(repo, 'rev-parse', 'HEAD'), initial);
+  assert.equal(git(repo, 'status', '--porcelain'), 'M article.md');
+  assert.match(result.stderr, /推送预检失败/);
 });
 
 test('deployment refuses a branch different from the configured target', t => {

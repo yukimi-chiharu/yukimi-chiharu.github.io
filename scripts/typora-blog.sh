@@ -14,6 +14,7 @@ esac
 
 # GUI applications on macOS may have a much shorter PATH than Terminal.
 export PATH="${PATH:-/usr/bin:/bin}:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+export GIT_TERMINAL_PROMPT=0
 if ! command -v node >/dev/null || ! command -v npm >/dev/null; then
   printf '%s\n' '找不到 Node.js 或 npm，请先安装 Node.js 22 或更新版本。' >&2
   exit 1

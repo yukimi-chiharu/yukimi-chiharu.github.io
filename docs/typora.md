@@ -64,7 +64,9 @@ Markdown 使用相对路径。构建博客时，系统会将正式文章引用�
 打开 `content/posts/` 中的正式文章，写完先按 `⌘ + S` 保存，然后通过 **File / 文件 → Export / 导出** 选择：
 
 - **Blog - Check**：运行构建和检查，列出将纳入部署的公开文件，不创建 Git 提交，也不推送。
-- **Blog - Deploy**：运行原来的 `npm run deploy`，自动构建、检查、提交和推送 GitHub，随后 GitHub Actions 更新网站。
+- **Blog - Deploy**：先验证远程分支和 Git 推送认证，再构建、检查、提交和推送。GitHub Actions 随后更新网站。
+
+Typora 的导出命令没有终端来输入 GitHub 凭据。若预检提示 `could not read Username` 或 `Permission denied (publickey)`，应检查本机 Git 的 HTTPS 凭据或这个仓库的 SSH 部署密钥。解决后重新运行 **Blog - Deploy**，已有的待推送提交会一起发布。
 
 部署针对整个博客，会一并发布 `content/posts/` 中其他未被 Git 忽略的修改和新文章；未完成的文章请放入 `content/drafts/`。脚本只允许在本博客正式文章所在目录运行，避免从其他 Typora 文档或私密笔记误触发布。
 

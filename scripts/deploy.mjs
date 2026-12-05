@@ -51,16 +51,23 @@ try {
   if (currentBranch !== branch) throw new Error(`当前分支是 ${currentBranch}，部署分支是 ${branch}。请切换到部署分支或修改 site.config.mjs 的 deploy.branch。`);
   git(['remote', 'get-url', '--push', remote], { capture: true });
   assertPublicFiles();
+  const pushTarget = `HEAD:refs/heads/${branch}`;
   if (!dryRun) {
     git(['var', 'GIT_AUTHOR_IDENT'], { capture: true });
     git(['var', 'GIT_COMMITTER_IDENT'], { capture: true });
+    // Test GitHub authentication and the branch before creating a local commit.
+    // The real push will still run any configured pre-push hook.
+    const preflight = git(['push', '--dry-run', '--no-verify', remote, pushTarget], { allowFailure: true });
+    if (preflight.status !== 0) {
+      throw new Error('推送预检失败，尚未创建新提交。请根据上面的 Git 输出检查认证、网络或远程分支，再重试。');
+    }
   }
 
   console.log(`构建并检查博客，目标：${remote}/${branch}${dryRun ? '（仅检查）' : ''}`);
   run(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['run', 'check']);
   assertPublicFiles();
   if (dryRun) {
-    console.log('\n检查通过。以下公开文件将纳入部署提交：');
+    console.log('\n检查通过。下列工作区修改将和已存在的待推送提交一并发布：');
     git(['status', '--short', '--', '.', ':!content/private', ':!content/drafts', ':!.env', ':!.env.*']);
     console.log(`正式运行 npm run deploy 将提交这些修改并推送到 ${remote}/${branch}。本次未提交或推送。`);
   } else {
@@ -74,7 +81,7 @@ try {
     if (diff.status === 1) git(['commit', '-m', message]);
     else if (diff.status !== 0) throw new Error('无法检查待提交的修改，部署已停止。');
     else console.log('没有新的文件修改，推送现有提交。');
-    const pushed = git(['push', remote, `HEAD:refs/heads/${branch}`], { allowFailure: true });
+    const pushed = git(['push', remote, pushTarget], { allowFailure: true });
     if (pushed.status !== 0) throw new Error('推送未完成，本地提交已保留。请检查 GitHub 登录、网络及远程分支；若远程有新提交，先拉取并合并后重新运行 npm run deploy。');
     console.log('\n已推送到 GitHub。GitHub Actions 将自动构建并发布网站，可在仓库 Actions 页面查看发布进度。');
   }
