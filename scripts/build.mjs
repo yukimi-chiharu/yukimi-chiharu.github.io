@@ -1,9 +1,11 @@
 import fs from 'node:fs/promises';
+import { constants as fsConstants } from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
 import { createMarkdown, escapeHtml as e, urlPath } from '../src/markdown.mjs';
 import { encrypt } from '../src/crypto.mjs';
 import config from '../site.config.mjs';
+import { normalizeHomeLyrics } from '../src/home-lyrics.mjs';
 import { layout, home, articleBody, archive, base, link, absolute, toc } from '../src/templates.mjs';
 
 const output = path.resolve('dist');
@@ -15,6 +17,9 @@ await fs.cp('node_modules/katex/dist', path.join(output, 'assets/katex'), { recu
 const markdown = await createMarkdown(base);
 const posts = [];
 const knownPaths = new Set();
+const lyrics = config.homeIntro?.lyrics?.enabled
+  ? normalizeHomeLyrics(JSON.parse(await fs.readFile('content/home-lyrics.json', 'utf8')))
+  : [];
 export function normalizeDate(value) {
   if (value instanceof Date) return value.toISOString().slice(0, 10);
   const match = String(value).match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
@@ -37,6 +42,27 @@ function metadata(data, file, rendered, locked = false) {
 async function files(directory, suffix) {
   try { return (await fs.readdir(directory)).filter(f => f.endsWith(suffix)).sort(); } catch { return []; }
 }
+async function copyPostImages(directory, filename, assets) {
+  for (const asset of assets) {
+    // Only referenced regular files in the article's own .assets folder may be published.
+    let source = directory;
+    try {
+      const segments = asset.source.split('/');
+      for (let i = 0; i < segments.length; i++) {
+        source = path.join(source, segments[i]);
+        const stat = await fs.lstat(source);
+        if (stat.isSymbolicLink() || (i === segments.length - 1 ? !stat.isFile() : !stat.isDirectory())) {
+          throw new Error('附件不是普通图片文件，或包含符号链接');
+        }
+      }
+      const target = path.join(output, asset.route);
+      await fs.mkdir(path.dirname(target), { recursive: true });
+      await fs.copyFile(source, target, fsConstants.COPYFILE_EXCL);
+    } catch (error) {
+      throw new Error(`${filename} 无法发布图片 ${asset.source}：${error.code === 'ENOENT' ? '文件不存在，请确认图片已随文章移动' : error.message}`);
+    }
+  }
+}
 for (const directory of ['content/posts', 'content/private']) {
   for (const file of await files(directory, '.md')) {
     const { data, content } = matter(await fs.readFile(`${directory}/${file}`, 'utf8'));
@@ -44,8 +70,9 @@ for (const directory of ['content/posts', 'content/private']) {
     const locked = Boolean(data.password);
     if (directory === 'content/private' && !locked) throw new Error(`${file} 位于 private 却没有 password；为防误发布已停止构建。`);
     if (directory === 'content/posts' && locked) throw new Error(`${file} 带有 password，请移入 content/private 防止提交明文。`);
-    const rendered = markdown.render(content, file);
+    const rendered = markdown.render(content, file, { allowLocalAssets: !locked && directory === 'content/posts' });
     const post = metadata(data, file, rendered, locked);
+    await copyPostImages(directory, file, rendered.assets);
     if (locked) {
       post.encrypted = encrypt({ base, html: `<div class="article-margin">${toc(rendered.headings)}</div><div class="prose reading-column">${rendered.html}</div>` }, data.password);
       await fs.mkdir('content/encrypted', { recursive: true });
@@ -74,7 +101,7 @@ for (let i = 0; i < posts.length; i++) {
 const pages = Math.max(1, Math.ceil(posts.length / config.pageSize));
 for (let page = 1; page <= pages; page++) {
   const route = page === 1 ? '/' : `/page/${page}/`;
-  await write(route, layout({ title: config.title, path: route, nav: 'home', body: home(posts, page) }));
+  await write(route, layout({ title: config.title, path: route, nav: 'home', body: home(posts, page, lyrics) }));
 }
 await write('/archives/', layout({ title: '归档', path: '/archives/', nav: 'archives', body: archive(posts) }));
 for (const [field, label, english] of [['tags', '标签', 'TOPICS'], ['categories', '分类', 'CATEGORIES']]) {

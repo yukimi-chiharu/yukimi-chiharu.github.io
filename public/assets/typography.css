@@ -5,16 +5,27 @@
  * Typography values below match the source; width selectors adapt to the
  * Markdown reading-column wrapper instead of Typst's section wrapper.
  */
-html { font-size: 10.5pt; }
+/* The original theme uses normal font rasterization. Forcing antialiased on
+ * macOS makes ET Book and Songti's fine strokes noticeably thinner. */
+:root {
+  --serif: et-book, Palatino, "Palatino Linotype", "Palatino LT STD", "Book Antiqua", Georgia, "Songti SC", "Hiragino Mincho ProN", serif;
+  --serif-ja: et-book, Palatino, "Palatino Linotype", "Palatino LT STD", "Book Antiqua", Georgia, "Hiragino Mincho ProN", "Songti SC", serif;
+}
+html { font-size: 10.5pt; -webkit-font-smoothing: auto; }
 body {
   width: 100%;
-  font-family: et-book, Palatino, "Palatino Linotype", "Palatino LT STD", "Book Antiqua", Georgia, serif;
+  font-family: var(--serif);
   font-size: 1rem;
   font-weight: normal;
   font-style: normal;
   line-height: normal;
   letter-spacing: normal;
+  -webkit-font-smoothing: auto;
 }
+/* Preserve Japanese glyph forms in explicitly Japanese-language content. */
+.homepage .home-intro-with-photo h1[lang="ja"],
+.homepage .home-intro-with-photo .intro-description[lang="ja"],
+.prose [lang="ja"] { font-family: var(--serif-ja); }
 /* Retain the application's wrappers instead of Tufte's article/section padding. */
 .article-page { padding: 0; }
 .home-intro, .post-list, .archive-year { padding: 0; }

@@ -2,9 +2,11 @@
 
 一个可直接部署的 Markdown + LaTeX 静态博客。延续 Tufted 的纸张底色、衬线字体、正文与旁注双栏排版，支持深浅色主题、目录、代码高亮与复制、归档、标签、分类、全文搜索、RSS 和打印。
 
-字体与正文排版直接沿用目标主题：原版 Tufte CSS 1.8.0、Tufted 原始样式和 ET Book 字体均已本地打包。正文为 19.6px / 30.8px，采用两端对齐；二、三级标题分别为 32.2px、28px，并使用原主题的粗体。中文使用原主题相同的字体回退链，不额外替换为其他中文字体。具体来源与校验见 `docs/typography.md`。
+字体与正文排版直接沿用目标主题：原版 Tufte CSS 1.8.0、Tufted 原始样式和 ET Book 字体均已本地打包。正文为 19.6px / 30.8px，采用两端对齐；二、三级标题分别为 32.2px、28px，并使用原主题的粗体。中文显式使用在 macOS 实测与原主题一致的 Songti SC，字体平滑采用原模板的默认方式。具体来源与校验见 `docs/typography.md`。
 
 首页保留纸张背景与左右分栏：左侧放日文标题和副文案，右侧放带留白边框的图片，下面接文章列表。换图时将新图片放入 `public/images/home/`，修改 `site.config.mjs` 的 `homeIntro.image` 即可；比例、裁剪方式、焦点和图片说明也可配置。具体步骤见 `docs/homepage.md`。
+
+首页支持随机网易云歌词短句：`npm run lyrics:sync -- 歌单ID` 同步公开歌单，私密歌单可通过本地歌曲 ID 列表同步。每次打开首页在本地缓存中随机显示，附歌名、歌手和原曲链接。详情见 `docs/homepage.md`。
 
 ## 本地使用
 
@@ -27,6 +29,8 @@ npm run preview   # 预览已有 dist
 ## 写文章
 
 文章放在 `content/posts/`，只需要普通 Markdown；不需要 Typst、MDX 或组件语法。
+
+使用 Typora 写作时，可以在「文件 → 导出」里添加博客检查与一键部署命令，无须切换到终端。设置见 `docs/typora.md`。
 
 ```markdown
 ---
@@ -53,7 +57,7 @@ $$
 
 也支持 `\(...\)`、`\[...\]`、多行 `aligned`/`align`、矩阵、分段函数和代码围栏。KaTeX 在构建时生成 HTML 与 MathML，字体随站点发布，无需外部公式 CDN。长公式、表格和代码块在窄屏上单独横向滚动。
 
-图片放在 `public/images/`；相对路径 `images/...` 也兼容旧站。网站设置位于 `site.config.mjs`，可修改标题、介绍、作者、站点地址和部署子目录。
+图片可以放在 `public/images/`，也可以由 Typora 自动粘贴到文章同级的 `文档名.assets/` 文件夹；构建会发布正式文章引用的本地图。相对路径 `images/...` 也兼容旧站。Typora 设置见 `docs/typora.md`。网站设置位于 `site.config.mjs`，可修改标题、介绍、作者、站点地址和部署子目录。
 
 日期加文件名默认组成网址：`/2026/10/11/新文章标题/`。需要自定网址时，在元信息里设置 `permalink: /notes/my-post/`。旧文章文件名与原永久链接保留。
 

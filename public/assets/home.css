@@ -20,7 +20,19 @@
   margin: 0;
   text-align: left;
   color: var(--muted);
+  overflow-wrap: anywhere;
 }
+.home-intro-with-photo .home-lyric-attribution {
+  width: 100%;
+  margin: 0.65rem 0 0;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.6;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.home-lyric-attribution a { color: inherit; text-underline-offset: 0.2em; }
+.home-lyric-attribution[hidden] { display: none; }
 .home-intro-with-photo .home-photo {
   position: static;
   display: block;

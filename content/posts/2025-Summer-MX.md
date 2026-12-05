@@ -2,6 +2,7 @@
 title: 2025 Summer MX
 date: 2025-07-14 22:55:16
 tags:
+typora-copy-images-to: './${filename}.assets'
 ---
 
 ## Day 1
@@ -282,7 +283,7 @@ xde 有一个广义矩阵乘法版本 [link](https://www.luogu.com.cn/article/ta
 
 若 v-DCC 中存在奇环，则 v-DCC 中的点都会出现在奇环中。
 
-![alt text](images/2025-Summer-MX/image.png)
+![alt text](./2025-Summer-MX.assets/image.png)
 
 这也太牛了。
 

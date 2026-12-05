@@ -1,0 +1,45 @@
+@charset "UTF-8";
+@import "tufted.css";
+
+/* Same typography as Tufted, with the site's dark palette. */
+:root {
+  --bg-color: #151515;
+  --text-color: #ddd;
+  --side-bar-bg-color: #1d1d1b;
+  --control-text-color: #aaa69f;
+  --control-text-hover-color: #eee;
+  --primary-color: #dba18b;
+  --active-file-bg-color: #32312d;
+  --active-file-text-color: #eee;
+  --active-file-border-color: #dba18b;
+  --item-hover-bg-color: #282723;
+  --item-hover-text-color: #eee;
+  --select-text-bg-color: #524837;
+  --select-text-font-color: #eee;
+  --search-select-bg-color: #644f35;
+  --md-char-color: #aaa69f;
+  --meta-content-color: #aaa69f;
+  --rawblock-edit-panel-bd: #3c3b36;
+  --window-border: 1px solid #3c3b36;
+  --tufted-ink: #ddd;
+  --tufted-heading: #eee;
+  --tufted-muted: #aaa69f;
+  --tufted-accent: #dba18b;
+  --tufted-rule: #3c3b36;
+  --tufted-code-bg: #2d2d2d;
+  --tufted-code-text: #e8e8e8;
+  --tufted-code-border: #3d3d3d;
+  --tufted-pre-border: #3d3d3d;
+  --tufted-table-border: #444;
+  --tufted-table-heading: #333;
+  --tufted-table-even: #2a2a2a;
+  --tufted-table-hover: #383838;
+  --tufted-keyword: #f97583;
+  --tufted-string: #9ecbff;
+  --tufted-number: #79b8ff;
+  --tufted-function: #b392f0;
+  --tufted-variable: #ffab70;
+  --tufted-comment: #959da5;
+  --tufted-tag: #85e89d;
+  color-scheme: dark;
+}

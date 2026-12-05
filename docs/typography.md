@@ -14,13 +14,15 @@
 
 ## 字体
 
-正文字体链与目标原文一致：
+目标原文采用以下西文衬线字体链及系统回退：
 
 ```css
 font-family: et-book, Palatino, "Palatino Linotype", "Palatino LT STD", "Book Antiqua", Georgia, serif;
 ```
 
-ET Book 提供西文字符。目标主题没有指定独立的中文网页字体；中文由浏览器按同一字体链回退到系统衬线字体。本项目保持这一行为，移除了原先额外指定的 Iowan、思源宋体、Songti 字体链和抗锯齿覆盖设置。
+ET Book 提供西文字符。目标主题未指定独立的中文网页字体；在本机 Chrome 渲染测试中，西文实际使用 `ETBembo-RomanLF`，简体中文为 `STSongti-SC-Regular`。博客和 Typora 在西文字体链之后均显式指定 `Songti SC`、`Hiragino Mincho ProN`，确保在 macOS 上选用同样字体；明确标注日文的内容优先使用日文明朝字体。
+
+2026-11-30 再次对照实际输出时发现，原参考主题采用默认字体平滑，而本博客旧版和 Typora 均强制了 `-webkit-font-smoothing: antialiased`。相同 400 字重下，后者的笔画明显变细。两套主题均已恢复 `auto`，保留原版的 400 正文和 700 粗体。博客保留原字号和不描边的正文；Typora 的字号和笔画补偿见 [Typora 写作指南](typora.md)。
 
 代码字体也使用原主题的链：`Consolas, "Liberation Mono", Menlo, Courier, monospace`。
 

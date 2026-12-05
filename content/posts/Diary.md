@@ -10,6 +10,8 @@ categories:
     - "OI"
     - "做题经验"
 
+typora-copy-images-to: './${filename}.assets'
+
 ---
 
 # 做题记录
@@ -532,9 +534,9 @@ hyta 小姐姐做出来的
 - 跳链的时候, 比较的应为 `dep[top[u]]` 和 `dep[top[v]]` 
   
     而不是 `dep[u]` 和 `dep[v]` 这样的复杂度是错的
-  
+
     ~~但是为什么这样写又 WA 又 TLE 啊?~~
-  
+
     ~~不应该只是 TLE 吗?~~
 
 ### 任务查询系统
@@ -645,7 +647,6 @@ S_{f * g} (n)
 & = g (1) S_f (n) + \sum\limits_{d = 2}^{n} g (d) S_f (\left\lfloor \frac {n}{d} \right\rfloor)
 
 \end{align}
-
 $$
 
 整理可得 $S_f (n) = \frac{S_{f * g} - \sum\limits_{i = 2}^{n} g (d) S_f (\left\lfloor \frac{n}{i} \right\rfloor)}{g (1)}$
@@ -822,7 +823,6 @@ k = j - l \\
 dp_{i, j} = \max dp_{i - 1, j - k} + v_k \\
 
 dp_{i, j} = \max\limits_{l = 0}^{j} dp_{i - 1, l} + v_{j - l} \\
-
 $$
 
 ## 2024.8.6
@@ -1067,7 +1067,7 @@ $$
 
 考虑分块套分块实际上是把数列分成这样的几个部分
 
-![image](/images/image.png)
+![image](./Diary.assets/image.png)
 
 于是便可以暴力算散块, 预处理整块, 最后合并即可
 
@@ -1152,9 +1152,9 @@ $$
 - 在 $i$ 上填非 $1$ 的数, 后面填 $x$ 个 $1$
   
     $f_i \leftarrow \sum\limits_{x = 2}^{n} f_{i + x + 1} = \left(\sum\limits_{j = i + 3}^{n} f_j \right) + (i + 1)$
-  
+
     对于 $j > n$ 的 $f_j$ , 我们把她视作 $1$
-  
+
     一共有 观察上面左边的和式共有 $n - 1$ 项, 其中只有 $n - i - 2$ 项满足 $i + x + 1 \leq n$, 因而有 $i + 1$ 个 $1$
 
 - 在 $i$ 上填 $1$
@@ -1273,7 +1273,7 @@ std::pair <i64, i64> dp (int now, int S, bool lim, bool lead) {
 
 ## 2024.9.21
 
-### \[NOI Online #1 提高组\] 序列
+### [NOI Online \#1 提高组] 序列
 
 [Link](https://www.luogu.com.cn/problem/P6185)
 
@@ -1460,7 +1460,7 @@ i64 query(int pos) {
 
 ## 2024.10.16
 
-### P3620 \[APIO/CTSC2007\] 数据备份
+### P3620 [APIO/CTSC2007] 数据备份
 
 [Link](https://www.luogu.com.cn/problem/P3620)
 
@@ -1652,7 +1652,7 @@ $n, T$ 范围看反了调了一年 /fn/fn/fn
 ## 2024.11.18
 
 ### \[ABC380G\] Another Shuffle Window
- 
+
 [Link](https://www.luogu.com.cn/problem/AT_abc380_g)
 
 没场切 /fn/fn/fn

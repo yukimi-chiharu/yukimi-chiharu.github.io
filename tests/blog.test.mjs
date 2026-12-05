@@ -51,6 +51,27 @@ test('PDF 预览保留 HTML，附件和回退链接适配部署子目录', async
   } finally { md.dispose(); }
 });
 
+test('Typora 粘贴图片的相对路径、中文和空格可发布；私密图片不会被公开复制', async () => {
+  const md = await createMarkdown('/notes');
+  try {
+    const filename = '晴音 Harune.md';
+    const text = `![普通路径](./晴音 Harune.assets/截图 1.png)\n\n![转义路径](%E6%99%B4%E9%9F%B3%20Harune.assets/%E6%88%AA%E5%9B%BE%201.png)\n\n![旧转义](%u6674%u97F3%20Harune.assets/%u622A%u56FE%201.png)\n\n<img src="./晴音 Harune.assets/截图 2.png" style="zoom:50%">\n\n![远程](https://example.com/image.jpg)\n\n![原图](/images/example.png)\n\n\`![代码](./晴音 Harune.assets/不公开.png)\``;
+    const rendered = md.render(text, filename, { allowLocalAssets: true });
+    const $ = load(rendered.html);
+    assert.deepEqual(rendered.assets.map(asset => asset.source), ['晴音 Harune.assets/截图 1.png', '晴音 Harune.assets/截图 2.png']);
+    assert.deepEqual($('img').map((_, el) => decodeURIComponent($(el).attr('src'))).get(), [
+      '/notes/images/posts/晴音 Harune.assets/截图 1.png',
+      '/notes/images/posts/晴音 Harune.assets/截图 1.png',
+      '/notes/images/posts/晴音 Harune.assets/截图 1.png',
+      '/notes/images/posts/晴音 Harune.assets/截图 2.png',
+      'https://example.com/image.jpg', '/notes/images/example.png',
+    ]);
+    assert.equal($('img').eq(3).attr('style'), 'zoom:50%');
+    assert.throws(() => md.render(text, filename), /不能作为公开网站资源发布/);
+    assert.throws(() => md.render('![坏路径](./%E6%99%B4%E9%9F%B3%20Harune.assets/../secret.png)', filename, { allowLocalAssets: true }), /图片路径无效/);
+  } finally { md.dispose(); }
+});
+
 test('密码文章使用真实加密，Web Crypto 可以解密，错误密码不能读取', async () => {
   const payload = { html: '<p>仅能凭密码解密的正文。</p>' }, password = 'a-test-password';
   const bundle = encrypt(payload, password);

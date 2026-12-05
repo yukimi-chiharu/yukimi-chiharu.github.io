@@ -15,6 +15,11 @@ export default {
   homeIntro: {
     titleLines: ['雲のように', 'そっとそっと'],
     subtitle: 'どこまでもずっとずっと前へ',
+    lyrics: {
+      enabled: true,
+      playlist: '', // 网易云公开歌单的分享链接或 ID
+      limit: 24, // 每次同步缓存的歌曲数量
+    },
     // 换图入口：将图片放入 public/images/home/，然后修改这里的路径。
     image: '/images/home/photo.webp',
     imageAlt: '山林与湖畔',
