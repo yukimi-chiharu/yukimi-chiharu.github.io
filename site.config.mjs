@@ -1,6 +1,6 @@
 export default {
-  title: "ctlqwq's blog",
-  author: 'yukimi-chiharu',
+  title: '雪见千晴的博客',
+  author: '雪见千晴',
   url: 'https://yukimi-chiharu.github.io',
   base: '', // 项目子目录部署时改成 '/repo-name'；个人主页留空
   language: 'zh-CN',
